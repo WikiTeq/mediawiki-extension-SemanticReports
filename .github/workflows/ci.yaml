@@ -24,8 +24,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - mediawiki: REL1_39
-            smw: 4.2.0
           - mediawiki: REL1_43
             smw: 6.0.1
     steps:
@@ -77,10 +75,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Unclear failure error, WLDR-421
-          # - mediawiki: REL1_39
-          #   smw: 4.2.0
-          #   php: 8.1
           - mediawiki: REL1_43
             smw: 6.0.1
             php: 8.3
@@ -121,13 +115,6 @@ jobs:
         run: |
           jq '.AutoloadNamespaces."SMW\\Maintenance\\" = "maintenance/" | delpaths([["AutoloadNamespaces", "SMW\\Maintenance"]])' \
             extension.json > extension.json.tmp && mv extension.json.tmp extension.json
-
-      # Make sure we don't get errors about return types
-      - name: SMW - fix iterator return types
-        if: ${{ matrix.smw == '4.2.0' }}
-        working-directory: ${{ github.workspace }}/SemanticMediaWiki
-        run: |
-          sed --regexp-extended 's/public function (current|key|next|rewind|valid|count)/#[\\ReturnTypeWillChange] public function \1/' -i src/Iterators/CsvFileIterator.php
 
       - name: Mediawiki PHPUnit
         uses: wikiteq/mediawiki-phpunit-action@master
